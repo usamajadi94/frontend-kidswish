@@ -59,6 +59,8 @@ export class MakePaymentFormComponent extends BaseComponent<PaymentTransaction, 
     dailyExpensePettyCashID: number | null = null;
     dailyExpenseCategoryID: number | null = null;
 
+    isVendorTransfer = false;
+
     bulkLines: BulkLine[] = [];
 
     get bulkTotal(): number {
@@ -85,6 +87,11 @@ export class MakePaymentFormComponent extends BaseComponent<PaymentTransaction, 
         this._drpService.getExpenseCategoryDrp().subscribe({ next: (res: any) => { this.expenseCategories = res; } });
     }
 
+    public override AfterGetData(): void {
+        this.isVendorTransfer = this.formData.TransactionType === 'vendor_transfer';
+        this.isDailyExpense = this.formData.TransactionType === 'topup';
+    }
+
     public override InitializeObject(): void {
         this.formData = new PaymentTransaction();
         this.formData.Date = new Date() as any;
@@ -92,6 +99,8 @@ export class MakePaymentFormComponent extends BaseComponent<PaymentTransaction, 
         this.formData.FromPartyType = 'bank_account';
         this.formData.ToPartyType = 'vendor';
         this.formData.SCode = 'pay_02';
+        this.isDailyExpense = false;
+        this.isVendorTransfer = false;
         this.bulkLines = [
             { Date: MakePaymentFormComponent._today(), PaymentType: null, FromPartyID: null, Amount: null, ToPartyID: null, Notes: '' },
         ];
@@ -122,7 +131,7 @@ export class MakePaymentFormComponent extends BaseComponent<PaymentTransaction, 
     }
 
     override async InsertRecord(): Promise<void> {
-        if (this.primaryKey > 0) {
+        if (this.primaryKey > 0 || this.isVendorTransfer) {
             return super.InsertRecord();
         }
 
@@ -177,7 +186,12 @@ export class MakePaymentFormComponent extends BaseComponent<PaymentTransaction, 
         if (this.formData.Date) {
             this.formData.Date = this.toDateOnlyString(this.formData.Date) as any;
         }
-        if (this.isDailyExpense) {
+        if (this.isVendorTransfer) {
+            this.formData.TransactionType = 'vendor_transfer';
+            this.formData.FromPartyType = 'vendor';
+            this.formData.ToPartyType = 'vendor';
+            this.formData.SCode = 'pay_04';
+        } else if (this.isDailyExpense) {
             this.formData.TransactionType = 'topup';
             this.formData.FromPartyType = 'bank_account';
             this.formData.ToPartyType = 'petty_cash';
@@ -230,13 +244,21 @@ export class MakePaymentFormComponent extends BaseComponent<PaymentTransaction, 
         this.validation = [];
         if (!formData.Date) this.validation.push('Date is required.');
         if (!formData.Amount || formData.Amount <= 0) this.validation.push('Amount must be greater than 0.');
-        if (!formData.PaymentType) this.validation.push('Payment Type is required.');
-        if (!formData.FromPartyID) this.validation.push('Bank Account is required.');
-        if (this.isDailyExpense) {
-            if (!this.dailyExpensePettyCashID) this.validation.push('Daily Expense Account is required.');
-            if (!this.dailyExpenseCategoryID) this.validation.push('Expense Category is required.');
+        if (this.isVendorTransfer) {
+            if (!formData.FromPartyID) this.validation.push('From Vendor is required.');
+            if (!formData.ToPartyID) this.validation.push('To Vendor is required.');
+            if (formData.FromPartyID && formData.ToPartyID && formData.FromPartyID === formData.ToPartyID) {
+                this.validation.push('From Vendor and To Vendor cannot be the same.');
+            }
         } else {
-            if (!formData.ToPartyID) this.validation.push('Vendor is required.');
+            if (!formData.PaymentType) this.validation.push('Payment Type is required.');
+            if (!formData.FromPartyID) this.validation.push('Bank Account is required.');
+            if (this.isDailyExpense) {
+                if (!this.dailyExpensePettyCashID) this.validation.push('Daily Expense Account is required.');
+                if (!this.dailyExpenseCategoryID) this.validation.push('Expense Category is required.');
+            } else {
+                if (!formData.ToPartyID) this.validation.push('Vendor is required.');
+            }
         }
         return this.validation.length > 0;
     }

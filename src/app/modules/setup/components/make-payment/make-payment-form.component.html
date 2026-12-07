@@ -1,4 +1,14 @@
 @if (primaryKey === 0) {
+    <div class="flex items-center gap-2 pb-2">
+        <input type="checkbox" id="isVendorTransferToggle" name="isVendorTransferToggle" [(ngModel)]="isVendorTransfer"
+            class="w-4 h-4 rounded border-gray-300 text-blue-600 cursor-pointer" />
+        <label for="isVendorTransferToggle" class="text-sm font-medium text-gray-700 cursor-pointer select-none">
+            Vendor to Vendor Transfer (single entry, instead of bulk bank payments)
+        </label>
+    </div>
+}
+
+@if (primaryKey === 0 && !isVendorTransfer) {
 
 <!-- ── BULK ADD MODE ─────────────────────────────────────────── -->
 <div class="flex flex-col gap-4">
@@ -110,21 +120,30 @@
     </div>
 
     <div class="flex items-end gap-4">
-        <div class="w-48">
-            <bft-select name="PaymentType" label="Payment Type" [displayList]="paymentTypes" valueField="ID" displayField="Name"
-                [(ngModel)]="formData.PaymentType" [skeleton]="isDataLoading" [disabled]="isView" />
-        </div>
-        <div class="flex items-center gap-2 pb-2">
-            <input type="checkbox" id="isDailyExpense" name="isDailyExpense" [(ngModel)]="isDailyExpense"
-                class="w-4 h-4 rounded border-gray-300 text-blue-600 cursor-pointer" [disabled]="isView" />
-            <label for="isDailyExpense" class="text-sm font-medium text-gray-700 cursor-pointer select-none whitespace-nowrap">
-                Daily Expense
-            </label>
-        </div>
+        @if (!isVendorTransfer) {
+            <div class="w-48">
+                <bft-select name="PaymentType" label="Payment Type" [displayList]="paymentTypes" valueField="ID" displayField="Name"
+                    [(ngModel)]="formData.PaymentType" [skeleton]="isDataLoading" [disabled]="isView" />
+            </div>
+        }
+        @if (!isVendorTransfer) {
+            <div class="flex items-center gap-2 pb-2">
+                <input type="checkbox" id="isDailyExpense" name="isDailyExpense" [(ngModel)]="isDailyExpense"
+                    class="w-4 h-4 rounded border-gray-300 text-blue-600 cursor-pointer" [disabled]="isView" />
+                <label for="isDailyExpense" class="text-sm font-medium text-gray-700 cursor-pointer select-none whitespace-nowrap">
+                    Daily Expense
+                </label>
+            </div>
+        }
     </div>
 
-    <bft-select name="FromPartyID" label="From (Bank Account)" [displayList]="bankAccounts" valueField="ID" displayField="Name"
-        [(ngModel)]="formData.FromPartyID" [clearable]="true" [skeleton]="isDataLoading" [disabled]="isView" />
+    @if (isVendorTransfer) {
+        <bft-select name="FromPartyID" label="From (Vendor)" [displayList]="vendors" valueField="ID" displayField="Name"
+            [(ngModel)]="formData.FromPartyID" [clearable]="true" [skeleton]="isDataLoading" [disabled]="isView" />
+    } @else {
+        <bft-select name="FromPartyID" label="From (Bank Account)" [displayList]="bankAccounts" valueField="ID" displayField="Name"
+            [(ngModel)]="formData.FromPartyID" [clearable]="true" [skeleton]="isDataLoading" [disabled]="isView" />
+    }
 
     <div class="relative">
         <bft-select name="ToPartyID" [label]="isDailyExpense ? 'To (Vendor / Optional)' : 'To (Vendor)'"
@@ -135,6 +154,14 @@
                 class="absolute top-0 right-0 text-blue-600 hover:text-blue-800 text-xs font-medium leading-none">+ Vendor</button>
         }
     </div>
+
+    @if (isVendorTransfer) {
+        <div class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+            From Vendor paid the To Vendor directly — no money moves through our bank/cash. This will show as a
+            transfer on both vendors' ledgers: an increase on the From Vendor (they fronted the funds) and a
+            payment (decrease) on the To Vendor.
+        </div>
+    }
 
     @if (isDailyExpense) {
         <bft-select name="DailyExpensePettyCashID" label="Daily Expense Account *" [displayList]="pettyCashList" valueField="ID" displayField="Name"
