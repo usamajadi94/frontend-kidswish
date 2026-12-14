@@ -8,10 +8,6 @@
                         class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
                     {{ showTxn ? 'Hide Transactions' : 'Transactions' }}
                 </button>
-                <button (click)="openAdd()"
-                        class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700">
-                    + Add Stock
-                </button>
             </div>
         </div>
 
@@ -54,15 +50,7 @@
         <!-- Add stock form -->
         @if (showAddForm) {
         <div class="bg-white border rounded-lg p-4 mb-4 shadow-sm">
-            <h3 class="font-medium mb-3">{{ addForm.Type === 'IN' ? 'Add Stock In' : 'Record Stock Out' }}</h3>
-            <div class="flex gap-2 mb-3">
-                <button (click)="addForm.Type = 'IN'"
-                        class="rounded-lg px-3 py-1.5 text-xs font-semibold border"
-                        [class]="addForm.Type === 'IN' ? 'bg-green-600 text-white border-green-600' : 'bg-white text-gray-600 border-gray-300'">Stock In</button>
-                <button (click)="addForm.Type = 'OUT'"
-                        class="rounded-lg px-3 py-1.5 text-xs font-semibold border"
-                        [class]="addForm.Type === 'OUT' ? 'bg-red-600 text-white border-red-600' : 'bg-white text-gray-600 border-gray-300'">Stock Out</button>
-            </div>
+            <h3 class="font-medium mb-3">Record Stock Out</h3>
             <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
                 <div>
                     <label class="block text-xs font-medium text-gray-600 mb-1">Date *</label>
@@ -81,7 +69,6 @@
                     <label class="block text-xs font-medium text-gray-600 mb-1">Qty *</label>
                     <input type="number" [(ngModel)]="addForm.Qty" min="0" placeholder="0" class="w-full border rounded px-2 py-1.5 text-sm" />
                 </div>
-                @if (addForm.Type === 'OUT') {
                 <div>
                     <label class="block text-xs font-medium text-gray-600 mb-1">Used for Product</label>
                     <select [(ngModel)]="addForm.ProductID" class="w-full border rounded px-2 py-1.5 text-sm">
@@ -91,7 +78,6 @@
                         }
                     </select>
                 </div>
-                }
                 <div>
                     <label class="block text-xs font-medium text-gray-600 mb-1">Notes</label>
                     <input type="text" [(ngModel)]="addForm.Notes" placeholder="Optional" class="w-full border rounded px-2 py-1.5 text-sm" />

@@ -46,7 +46,7 @@ export class RawMaterialStockComponent extends BaseRoutedComponent implements On
     }
 
     blankForm() {
-        return { Date: new Date(), RawMaterialID: null, Type: 'IN' as 'IN' | 'OUT', Qty: null, ProductID: null, Notes: '' };
+        return { Date: new Date(), RawMaterialID: null, Type: 'OUT' as 'IN' | 'OUT', Qty: null, ProductID: null, Notes: '' };
     }
 
     ngOnInit() {
@@ -99,7 +99,7 @@ export class RawMaterialStockComponent extends BaseRoutedComponent implements On
         return `${d.getFullYear()}-${('0' + (d.getMonth() + 1)).slice(-2)}-${('0' + d.getDate()).slice(-2)}`;
     }
 
-    openAdd(type: 'IN' | 'OUT' = 'IN', rawMaterialId: number | null = null) {
+    openAdd(type: 'IN' | 'OUT' = 'OUT', rawMaterialId: number | null = null) {
         this.addForm = { ...this.blankForm(), Type: type, RawMaterialID: rawMaterialId };
         this.errorMsg = '';
         this.showAddForm = true;
