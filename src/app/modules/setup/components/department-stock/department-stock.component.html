@@ -1,0 +1,84 @@
+<div class="absolute inset-0 overflow-y-auto">
+    <div class="min-h-full p-6">
+
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-semibold">{{ title }}</h2>
+            <div class="flex items-center gap-2">
+                <label class="text-xs font-medium text-gray-600">Department</label>
+                <select [(ngModel)]="departmentId" (ngModelChange)="onDepartmentChange()"
+                        class="border rounded px-2 py-1.5 text-sm">
+                    @for (d of departments; track d.ID) {
+                        <option [ngValue]="d.ID">{{ d.Name }}</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <!-- Per raw material cards -->
+        @if (summary.length > 0) {
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 mb-6">
+            @for (c of summary; track c.RawMaterialID) {
+            <div class="rounded-lg border border-gray-200 bg-white shadow-sm overflow-hidden">
+                <div class="px-3 pt-2.5 pb-1">
+                    <p class="text-[9px] font-semibold uppercase tracking-wide text-gray-400 mb-0.5">Raw Material</p>
+                    <p class="text-xs font-bold text-gray-800 truncate">{{ c.RawMaterialName }}</p>
+                </div>
+                <div class="px-3 pb-2 flex items-baseline gap-2">
+                    <p class="text-xl font-bold tracking-tight text-gray-900">
+                        {{ c.ReceivedQty | number:'1.0-2' }}
+                    </p>
+                    <p class="text-[9px] text-gray-400">{{ c.UnitSymbol }} received</p>
+                </div>
+                <div class="border-t border-gray-100 bg-gray-50 px-3 py-1">
+                    <div class="text-[9px] text-gray-500">
+                        Last received: {{ c.LastReceivedDate | date:'dd MMM yyyy' }}
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+        } @else if (!isLoading) {
+            <p class="text-gray-400 text-sm text-center py-4">No material received by this department yet.</p>
+        }
+
+        <!-- Transactions -->
+        <div class="bg-white border rounded-lg p-4 mb-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-medium">Receiving History</h3>
+                <span class="text-xs text-gray-400">{{ transactions.length }} record(s)</span>
+            </div>
+
+            @if (transactions.length === 0) {
+                <p class="text-gray-400 text-sm text-center py-4">No transactions found.</p>
+            } @else {
+            <div class="overflow-auto max-h-[520px]">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50 border-b sticky top-0">
+                    <tr>
+                        <th class="text-left px-4 py-2.5 text-sm font-semibold text-gray-700">Date</th>
+                        <th class="text-left px-4 py-2.5 text-sm font-semibold text-gray-700">Raw Material</th>
+                        <th class="text-right px-4 py-2.5 text-sm font-semibold text-gray-700">Qty</th>
+                        <th class="text-left px-4 py-2.5 text-sm font-semibold text-gray-700">Released By</th>
+                        <th class="text-left px-4 py-2.5 text-sm font-semibold text-gray-700">Received By</th>
+                        <th class="text-left px-4 py-2.5 text-sm font-semibold text-gray-700">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (t of transactions; track t.ID) {
+                    <tr class="border-b hover:bg-gray-50" [class.opacity-50]="t.IsDeleted">
+                        <td class="px-4 py-2.5 text-sm text-gray-500 whitespace-nowrap">{{ t.Date | date:'dd MMM yyyy' }}</td>
+                        <td class="px-4 py-2.5 text-sm font-medium text-gray-800">{{ t.RawMaterialName }}</td>
+                        <td class="px-4 py-2.5 text-right text-sm font-mono font-semibold">{{ t.Qty }} {{ t.UnitSymbol }}</td>
+                        <td class="px-4 py-2.5 text-xs text-gray-500">{{ t.ReleasedByName || '—' }}</td>
+                        <td class="px-4 py-2.5 text-xs text-gray-500">{{ t.ReceivedByName || '—' }}</td>
+                        <td class="px-4 py-2.5 text-xs text-gray-500">{{ t.ProductName || t.Notes || '—' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            </div>
+            }
+        </div>
+
+    </div>
+</div>

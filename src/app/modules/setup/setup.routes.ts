@@ -25,6 +25,7 @@ import { UnitListComponent } from './components/unit/unit-list/unit-list.compone
 import { RawMaterialListComponent } from './components/raw-material/raw-material-list/raw-material-list.component';
 import { PurchaseOrderComponent } from './components/purchase-order/purchase-order.component';
 import { RawMaterialStockComponent } from './components/raw-material-stock/raw-material-stock.component';
+import { DepartmentStockComponent } from './components/department-stock/department-stock.component';
 import { permissionGuard } from 'app/core/auth/guards/permission.guard';
 import { componentRegister } from '../shared/services/component-register';
 
@@ -123,6 +124,12 @@ export default [
         path: 'raw-material-stock',
         component: RawMaterialStockComponent,
         data: { SCode: componentRegister.rawMaterialStock.SCode },
+        canActivate: [permissionGuard],
+    },
+    {
+        path: 'department-stock',
+        component: DepartmentStockComponent,
+        data: { SCode: componentRegister.departmentStock.SCode },
         canActivate: [permissionGuard],
     },
     {

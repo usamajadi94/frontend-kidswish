@@ -28,6 +28,7 @@ export class componentRegister {
     static readonly rawMaterial: IComponentRegister = { Title: 'Raw Material', SCode: 'set_12' };
     static readonly purchaseOrder: IComponentRegister = { Title: 'Purchase Order', SCode: 'set_13' };
     static readonly rawMaterialStock: IComponentRegister = { Title: 'Raw Material Stock', SCode: 'set_15' };
+    static readonly departmentStock: IComponentRegister = { Title: 'Department Stock', SCode: 'set_16' };
     static readonly cashInHand: IComponentRegister = { Title: 'Cash In Hand', SCode: 'pay_05' };
 
     // Security
