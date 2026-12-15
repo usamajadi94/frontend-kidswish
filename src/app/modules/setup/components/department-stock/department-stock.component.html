@@ -11,6 +11,10 @@
                         <option [ngValue]="d.ID">{{ d.Name }}</option>
                     }
                 </select>
+                <button (click)="openConsume()"
+                        class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700">
+                    + Record Consumption
+                </button>
             </div>
         </div>
 
@@ -25,13 +29,14 @@
                 </div>
                 <div class="px-3 pb-2 flex items-baseline gap-2">
                     <p class="text-xl font-bold tracking-tight text-gray-900">
-                        {{ c.ReceivedQty | number:'1.0-2' }}
+                        {{ c.RemainingQty | number:'1.0-2' }}
                     </p>
-                    <p class="text-[9px] text-gray-400">{{ c.UnitSymbol }} received</p>
+                    <p class="text-[9px] text-gray-400">{{ c.UnitSymbol }} remaining</p>
                 </div>
                 <div class="border-t border-gray-100 bg-gray-50 px-3 py-1">
                     <div class="text-[9px] text-gray-500">
-                        Last received: {{ c.LastReceivedDate | date:'dd MMM yyyy' }}
+                        Received: <span class="font-semibold text-green-700">{{ c.ReceivedQty | number:'1.0-2' }}</span>
+                        · Used: <span class="font-semibold text-red-700">{{ c.ConsumedQty | number:'1.0-2' }}</span>
                     </div>
                 </div>
             </div>
@@ -41,10 +46,67 @@
             <p class="text-gray-400 text-sm text-center py-4">No material received by this department yet.</p>
         }
 
+        <!-- Record consumption form -->
+        @if (showConsumeForm) {
+        <div class="bg-white border rounded-lg p-4 mb-4 shadow-sm">
+            <h3 class="font-medium mb-3">Record Consumption</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Date *</label>
+                    <nz-date-picker [(ngModel)]="consumeForm.Date" nzFormat="dd/MM/yyyy" class="w-full"></nz-date-picker>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Raw Material *</label>
+                    <select [(ngModel)]="consumeForm.RawMaterialID" class="w-full border rounded px-2 py-1.5 text-sm">
+                        <option [ngValue]="null">-- Select --</option>
+                        @for (r of rawMaterials; track r.ID) {
+                            <option [ngValue]="r.ID">{{ r.Name }} ({{ r.UnitSymbol }})</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Qty *</label>
+                    <input type="number" [(ngModel)]="consumeForm.Qty" min="0" placeholder="0" class="w-full border rounded px-2 py-1.5 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Used for Product</label>
+                    <select [(ngModel)]="consumeForm.ProductID" class="w-full border rounded px-2 py-1.5 text-sm">
+                        <option [ngValue]="null">-- Optional --</option>
+                        @for (p of products; track p.ID) {
+                            <option [ngValue]="p.ID">{{ p.Name }}</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Consumed By</label>
+                    <select [(ngModel)]="consumeForm.ConsumedBy" class="w-full border rounded px-2 py-1.5 text-sm">
+                        <option [ngValue]="null">-- Optional --</option>
+                        @for (e of departmentEmployees; track e.ID) {
+                            <option [ngValue]="e.ID">{{ e.Name }}</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Notes</label>
+                    <input type="text" [(ngModel)]="consumeForm.Notes" placeholder="Optional" class="w-full border rounded px-2 py-1.5 text-sm" />
+                </div>
+            </div>
+            @if (errorMsg) { <p class="text-red-500 text-xs mt-2">{{ errorMsg }}</p> }
+            <div class="flex gap-2 mt-3">
+                <button (click)="saveConsume()" [disabled]="isSaving"
+                        class="rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+                    {{ isSaving ? 'Saving...' : 'Save' }}
+                </button>
+                <button (click)="showConsumeForm = false"
+                        class="rounded-lg border border-gray-300 bg-white px-4 py-1.5 text-sm text-gray-600 hover:bg-gray-50">Cancel</button>
+            </div>
+        </div>
+        }
+
         <!-- Transactions -->
         <div class="bg-white border rounded-lg p-4 mb-4 shadow-sm">
             <div class="flex items-center justify-between mb-3">
-                <h3 class="font-medium">Receiving History</h3>
+                <h3 class="font-medium">Activity (Received & Consumed)</h3>
                 <span class="text-xs text-gray-400">{{ transactions.length }} record(s)</span>
             </div>
 
@@ -57,10 +119,11 @@
                     <tr>
                         <th class="text-left px-4 py-2.5 text-sm font-semibold text-gray-700">Date</th>
                         <th class="text-left px-4 py-2.5 text-sm font-semibold text-gray-700">Raw Material</th>
+                        <th class="text-center px-4 py-2.5 text-sm font-semibold text-gray-700">Type</th>
                         <th class="text-right px-4 py-2.5 text-sm font-semibold text-gray-700">Qty</th>
-                        <th class="text-left px-4 py-2.5 text-sm font-semibold text-gray-700">Released By</th>
-                        <th class="text-left px-4 py-2.5 text-sm font-semibold text-gray-700">Received By</th>
+                        <th class="text-left px-4 py-2.5 text-sm font-semibold text-gray-700">Handled By</th>
                         <th class="text-left px-4 py-2.5 text-sm font-semibold text-gray-700">Notes</th>
+                        <th class="px-2 py-2.5"></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -68,10 +131,24 @@
                     <tr class="border-b hover:bg-gray-50" [class.opacity-50]="t.IsDeleted">
                         <td class="px-4 py-2.5 text-sm text-gray-500 whitespace-nowrap">{{ t.Date | date:'dd MMM yyyy' }}</td>
                         <td class="px-4 py-2.5 text-sm font-medium text-gray-800">{{ t.RawMaterialName }}</td>
+                        <td class="px-4 py-2.5 text-center">
+                            <span class="px-2.5 py-1 rounded text-xs font-semibold"
+                                  [class]="t.Type === 'Received' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">{{ t.Type }}</span>
+                        </td>
                         <td class="px-4 py-2.5 text-right text-sm font-mono font-semibold">{{ t.Qty }} {{ t.UnitSymbol }}</td>
-                        <td class="px-4 py-2.5 text-xs text-gray-500">{{ t.ReleasedByName || '—' }}</td>
-                        <td class="px-4 py-2.5 text-xs text-gray-500">{{ t.ReceivedByName || '—' }}</td>
+                        <td class="px-4 py-2.5 text-xs text-gray-500">
+                            @if (t.Type === 'Received') {
+                                {{ t.ReleasedByName || '—' }} → {{ t.ReceivedByName || '—' }}
+                            } @else {
+                                {{ t.ConsumedByName || '—' }}
+                            }
+                        </td>
                         <td class="px-4 py-2.5 text-xs text-gray-500">{{ t.ProductName || t.Notes || '—' }}</td>
+                        <td class="px-2 py-2.5 text-center">
+                            @if (!t.IsDeleted) {
+                                <button (click)="removeTxn(t)" class="text-red-400 hover:text-red-600 text-xs">✕</button>
+                            }
+                        </td>
                     </tr>
                     }
                 </tbody>

@@ -38,6 +38,7 @@ static readonly navigation = `${apiUrls.server}api/GetNavigation`;
     static readonly rawMaterialController = `api/raw-material`;
     static readonly purchaseOrderController = `api/purchase-order`;
     static readonly rawMaterialStockController = `api/raw-material-stock`;
+    static readonly departmentConsumptionController = `api/department-consumption`;
     static readonly pettyCashController = `api/pettycash`;
     // DMS
     static readonly invoiceController = `api/invoicemaster`;
