@@ -91,7 +91,7 @@
                     <label class="block text-xs font-medium text-gray-600 mb-1">Released By (Store)</label>
                     <select [(ngModel)]="addForm.ReleasedBy" class="w-full border rounded px-2 py-1.5 text-sm">
                         <option [ngValue]="null">-- Optional --</option>
-                        @for (e of employees; track e.ID) {
+                        @for (e of storeEmployees; track e.ID) {
                             <option [ngValue]="e.ID">{{ e.Name }}</option>
                         }
                     </select>

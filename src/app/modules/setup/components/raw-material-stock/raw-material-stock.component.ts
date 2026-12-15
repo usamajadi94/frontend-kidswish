@@ -70,6 +70,10 @@ export class RawMaterialStockComponent extends BaseRoutedComponent implements On
         return this.employees.filter(e => e.DepartmentID === this.addForm.DepartmentID);
     }
 
+    get storeEmployees(): any[] {
+        return this.employees.filter(e => e.IsStoreDept);
+    }
+
     loadAll() {
         this.isLoading = true;
         this._http.get<any[]>(`${this.base}/summary`, { headers: this.headers }).subscribe({

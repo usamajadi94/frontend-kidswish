@@ -26,6 +26,7 @@ export class DepartmentListComponent extends BaseRoutedComponent implements OnIn
         { header: 'Name', name: 'Name', isSort: true, isFilterList: true, type: 'text' },
         { header: 'Description', name: 'Description', isSort: true, isFilterList: true, type: 'text' },
         { header: 'Active', name: 'IsActive', isSort: true, isFilterList: true, type: 'status' },
+        { header: 'Store', name: 'IsStore', isSort: true, isFilterList: true, type: 'status' },
         { header: 'Modified By', name: 'ModifiedBy', isSort: true, isFilterList: true, type: 'text' },
         { header: 'Modified Date', name: 'ModifiedDate', isSort: true, isFilterList: true, type: 'date' },
     ];
