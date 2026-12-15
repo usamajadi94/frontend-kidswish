@@ -28,6 +28,8 @@ export class RawMaterialStockComponent extends BaseRoutedComponent implements On
     transactions: any[]   = [];
     rawMaterials: any[]   = [];
     products: any[]       = [];
+    departments: any[]    = [];
+    employees: any[]      = [];
     isLoading             = false;
     isSaving              = false;
     showAddForm           = false;
@@ -38,21 +40,34 @@ export class RawMaterialStockComponent extends BaseRoutedComponent implements On
     txnTo: string   = '';
     txnRawMaterial: number | null = null;
 
-    addForm: { Date: Date; RawMaterialID: number | null; Type: 'IN' | 'OUT'; Qty: number | null; ProductID: number | null; Notes: string } =
-        this.blankForm();
+    addForm: {
+        Date: Date; RawMaterialID: number | null; Type: 'IN' | 'OUT'; Qty: number | null;
+        ProductID: number | null; DepartmentID: number | null; ReleasedBy: number | null; ReceivedBy: number | null;
+        Notes: string;
+    } = this.blankForm();
 
     get headers() {
         return new HttpHeaders({ uid: this._localStorage.uid, cid: this._localStorage.cid, eid: this._localStorage.eid });
     }
 
     blankForm() {
-        return { Date: new Date(), RawMaterialID: null, Type: 'OUT' as 'IN' | 'OUT', Qty: null, ProductID: null, Notes: '' };
+        return {
+            Date: new Date(), RawMaterialID: null, Type: 'OUT' as 'IN' | 'OUT', Qty: null,
+            ProductID: null, DepartmentID: null, ReleasedBy: null, ReceivedBy: null, Notes: '',
+        };
     }
 
     ngOnInit() {
         this._drpService.getRawMaterialDrp().subscribe({ next: (res: any) => { this.rawMaterials = res || []; } });
         this._drpService.getProductDrp().subscribe({ next: (res: any) => { this.products = res || []; } });
+        this._drpService.getDepartmentDrp().subscribe({ next: (res: any) => { this.departments = res || []; } });
+        this._drpService.getEmployeeDrp().subscribe({ next: (res: any) => { this.employees = res || []; } });
         this.loadAll();
+    }
+
+    get receivingEmployees(): any[] {
+        if (!this.addForm.DepartmentID) return this.employees;
+        return this.employees.filter(e => e.DepartmentID === this.addForm.DepartmentID);
     }
 
     loadAll() {
@@ -116,7 +131,10 @@ export class RawMaterialStockComponent extends BaseRoutedComponent implements On
             Date: this.localDateString(this.addForm.Date),
             Type: this.addForm.Type,
             Qty: qty,
-            ProductID: this.addForm.Type === 'OUT' ? this.addForm.ProductID : null,
+            ProductID: this.addForm.ProductID,
+            DepartmentID: this.addForm.DepartmentID,
+            ReleasedBy: this.addForm.ReleasedBy,
+            ReceivedBy: this.addForm.ReceivedBy,
             Notes: this.addForm.Notes,
         };
         this._http.post<any>(this.base, payload, { headers: this.headers }).subscribe({

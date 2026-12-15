@@ -79,6 +79,33 @@
                     </select>
                 </div>
                 <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Released To (Department)</label>
+                    <select [(ngModel)]="addForm.DepartmentID" class="w-full border rounded px-2 py-1.5 text-sm">
+                        <option [ngValue]="null">-- Optional --</option>
+                        @for (d of departments; track d.ID) {
+                            <option [ngValue]="d.ID">{{ d.Name }}</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Released By (Store)</label>
+                    <select [(ngModel)]="addForm.ReleasedBy" class="w-full border rounded px-2 py-1.5 text-sm">
+                        <option [ngValue]="null">-- Optional --</option>
+                        @for (e of employees; track e.ID) {
+                            <option [ngValue]="e.ID">{{ e.Name }}</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Received By</label>
+                    <select [(ngModel)]="addForm.ReceivedBy" class="w-full border rounded px-2 py-1.5 text-sm">
+                        <option [ngValue]="null">-- Optional --</option>
+                        @for (e of receivingEmployees; track e.ID) {
+                            <option [ngValue]="e.ID">{{ e.Name }}</option>
+                        }
+                    </select>
+                </div>
+                <div>
                     <label class="block text-xs font-medium text-gray-600 mb-1">Notes</label>
                     <input type="text" [(ngModel)]="addForm.Notes" placeholder="Optional" class="w-full border rounded px-2 py-1.5 text-sm" />
                 </div>
@@ -146,7 +173,10 @@
                                   [class]="t.Type === 'IN' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">{{ t.Type }}</span>
                         </td>
                         <td class="px-4 py-2.5 text-xs text-gray-500">
-                            {{ t.ProductName || (t.Notes || 'Manual') }}
+                            <div>{{ t.ProductName || t.DepartmentName || (t.Notes || 'Manual') }}</div>
+                            @if (t.ReleasedByName || t.ReceivedByName) {
+                                <div class="text-gray-400">{{ t.ReleasedByName || '—' }} → {{ t.ReceivedByName || '—' }}</div>
+                            }
                         </td>
                         <td class="px-4 py-2.5 text-right text-sm font-mono font-semibold">{{ t.Qty }} {{ t.UnitSymbol }}</td>
                         <td class="px-4 py-2.5 text-right text-sm text-gray-500 font-mono">{{ t.IsDeleted ? '—' : t.Before }}</td>
