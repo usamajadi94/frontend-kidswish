@@ -1,0 +1,8 @@
+<div class="flex flex-col gap-4">
+    <bft-input-text name="Name" label="Name" [(ngModel)]="formData.Name" [required]="true" [skeleton]="isDataLoading" />
+    <bft-select name="DepartmentID" label="Department" [displayList]="departments" valueField="ID" displayField="Name"
+        [(ngModel)]="formData.DepartmentID" [skeleton]="isDataLoading" />
+    <bft-input-text name="Designation" label="Designation" [(ngModel)]="formData.Designation" [skeleton]="isDataLoading" />
+    <bft-input-text name="PhoneNo" label="Phone No" [(ngModel)]="formData.PhoneNo" [skeleton]="isDataLoading" />
+    <bft-checkbox name="IsActive" label="Active" [(ngModel)]="formData.IsActive" [skeleton]="isDataLoading" />
+</div>

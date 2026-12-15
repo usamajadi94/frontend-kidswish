@@ -30,6 +30,14 @@ export class DrpService {
         return this._QueryService.getQuery('getUnitDrp');
     }
 
+    getDepartmentDrp() {
+        return this._QueryService.getQuery('getDepartmentDrp');
+    }
+
+    getEmployeeDrp() {
+        return this._QueryService.getQuery('getEmployeeDrp');
+    }
+
 
     getRawMaterialDrp() {
         return this._QueryService.getQuery('getRawMaterialDrp');

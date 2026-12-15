@@ -1,6 +1,7 @@
 export class componentRegister {
     // Setup
     static readonly department: IComponentRegister = { Title: 'Department', SCode: 'set_01' };
+    static readonly employee: IComponentRegister = { Title: 'Employee', SCode: 'set_14' };
     static readonly distributor: IComponentRegister = { Title: 'Distributor', SCode: 'set_02' };
     static readonly customer: IComponentRegister = { Title: 'Customer', SCode: 'set_03' };
     static readonly vendor: IComponentRegister = { Title: 'Vendor', SCode: 'set_04' };

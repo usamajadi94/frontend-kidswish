@@ -4,6 +4,7 @@ import { ExpenseListComponent } from './components/expense/expense-list/expense-
 import { ExpenseCategoryListComponent } from './components/expense-category/expense-category-list/expense-category-list.component';
 import { PaymentCategoryListComponent } from './components/payment-category/payment-category-list/payment-category-list.component';
 import { DepartmentListComponent } from './components/department/department-list/department-list.component';
+import { EmployeeListComponent } from './components/employee/employee-list/employee-list.component';
 import { DistributorListComponent } from './components/distributor/distributor-list/distributor-list.component';
 import { CustomerListComponent } from './components/customer/customer-list/customer-list.component';
 import { VendorListComponent } from './components/vendor/vendor-list/vendor-list.component';
@@ -38,6 +39,12 @@ export default [
         path: 'department-list',
         component: DepartmentListComponent,
         data: { SCode: componentRegister.department.SCode },
+        canActivate: [permissionGuard],
+    },
+    {
+        path: 'employee-list',
+        component: EmployeeListComponent,
+        data: { SCode: componentRegister.employee.SCode },
         canActivate: [permissionGuard],
     },
     {

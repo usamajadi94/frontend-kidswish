@@ -17,6 +17,10 @@ export class ListService {
         return this._QueryService.getQuery('getDepartment');
     }
 
+    getEmployee() {
+        return this._QueryService.getQuery('getEmployee');
+    }
+
     getDistributor() {
         return this._QueryService.getQuery('getDistributor');
     }

@@ -22,6 +22,7 @@ static readonly navigation = `${apiUrls.server}api/GetNavigation`;
 
     // Setup Module Controllers
     static readonly departmentController = `api/department`;
+    static readonly employeeController = `api/employee`;
     static readonly customerController = `api/customer`;
     static readonly vendorController = `api/vendor`;
     static readonly vendorTypeController = `api/vendortype`;
