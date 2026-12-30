@@ -146,10 +146,10 @@ export class OrderDetailComponent implements OnInit {
                 customerSections += `
               <tr class="${rowIndex % 2 === 0 ? 'row-even' : 'row-odd'}">
                 <td class="row-num">${rowIndex}</td>
-                <td class="product-cell">${item.ProductName || '—'}</td>
+                <td class="product-cell">${item.ProductName || '—'}${item.IsGift ? ' <span class="gift-badge">GIFT</span>' : ''}</td>
                 <td class="num">${Number(item.Carton).toLocaleString()}</td>
-                <td class="num">${fmt(item.CartonPrice || 0)}</td>
-                <td class="num amount-cell">${fmt(item.LineTotal || 0)}</td>
+                <td class="num">${item.IsGift ? 'FREE' : fmt(item.CartonPrice || 0)}</td>
+                <td class="num amount-cell">${item.IsGift ? 'FREE' : fmt(item.LineTotal || 0)}</td>
               </tr>`;
             });
         });
@@ -188,6 +188,7 @@ export class OrderDetailComponent implements OnInit {
   .customer-row td{background:#dbeafe;padding:9px 12px;font-weight:700;font-size:12.5px;color:#1e3a8a;border-bottom:1px solid #bfdbfe}
   .customer-name{font-size:13px}
   .inv-badge{display:inline-block;margin-left:10px;font-size:10px;font-weight:600;background:#1e3a8a;color:#fff;border-radius:4px;padding:2px 7px;vertical-align:middle}
+  .gift-badge{display:inline-block;margin-left:6px;font-size:9.5px;font-weight:700;background:#16a34a;color:#fff;border-radius:4px;padding:1px 6px;vertical-align:middle}
   .customer-row .num{text-align:right;font-size:12px;color:#1e40af}
 
   .row-odd td,.row-even td{padding:8px 12px;border-bottom:1px solid #f1f5f9}

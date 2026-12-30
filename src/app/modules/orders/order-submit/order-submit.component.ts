@@ -19,6 +19,7 @@ interface ProductRow {
     ProductID: number | null;
     Carton: number;
     Notes: string;
+    IsGift?: boolean; // true = free gift carton, zero price/billing impact
     dispatched?: boolean; // true = has confirmed dispatch, row is read-only in edit mode
 }
 
@@ -89,7 +90,7 @@ export class OrderSubmitComponent implements OnInit {
                     const cid = item.CustomerID;
                     if (!groupMap.has(cid)) groupMap.set(cid, { CustomerID: cid, products: [], hasDispatched: false });
                     const dispatched = (item.DispatchedQty || 0) > 0;
-                    groupMap.get(cid)!.products.push({ ProductID: item.ProductID, Carton: item.Carton, Notes: item.Notes || '', dispatched });
+                    groupMap.get(cid)!.products.push({ ProductID: item.ProductID, Carton: item.Carton, Notes: item.Notes || '', IsGift: !!item.IsGift, dispatched });
                     if (dispatched) groupMap.get(cid)!.hasDispatched = true;
                 }
                 this.groups = [...groupMap.values()];
@@ -133,18 +134,17 @@ export class OrderSubmitComponent implements OnInit {
     }
 
     onProductChange(gi: number, pi: number): void {
-        const group = this.groups[gi];
-        const row = group.products[pi];
-        if (!row.ProductID) return;
-        const isDuplicate = group.products.some((p, idx) => idx !== pi && p.ProductID === row.ProductID);
-        if (isDuplicate) {
-            this._msg.warning('This product is already added for this customer.');
-            setTimeout(() => { row.ProductID = null; }, 0);
-        }
+        // Duplicate (product + gift-status) combos are caught at submit() time —
+        // not blocked here, so users can pick the product on both rows first and
+        // decide which one is the gift afterward, in either order.
+    }
+
+    onGiftChange(gi: number, pi: number): void {
+        // See onProductChange — duplicate combos are only enforced at submit().
     }
 
     private emptyProduct(): ProductRow {
-        return { ProductID: null, Carton: null as any, Notes: '' };
+        return { ProductID: null, Carton: null as any, Notes: '', IsGift: false };
     }
 
     get totalProductLines(): number {
@@ -169,9 +169,9 @@ export class OrderSubmitComponent implements OnInit {
             return;
         }
         for (const g of this.groups) {
-            const ids = g.products.map(p => p.ProductID).filter(Boolean);
-            if (ids.length !== new Set(ids).size) {
-                this._msg.warning('Duplicate products are not allowed for the same customer.');
+            const keys = g.products.filter(p => p.ProductID).map(p => `${p.ProductID}_${p.IsGift ? 1 : 0}`);
+            if (keys.length !== new Set(keys).size) {
+                this._msg.warning('Duplicate products are not allowed for the same customer (unless one is a gift).');
                 return;
             }
         }
@@ -183,6 +183,7 @@ export class OrderSubmitComponent implements OnInit {
                 ProductID: p.ProductID,
                 Carton: p.Carton,
                 Notes: p.Notes,
+                IsGift: !!p.IsGift,
             }))
         );
 
