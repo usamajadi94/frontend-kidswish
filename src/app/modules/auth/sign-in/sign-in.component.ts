@@ -73,36 +73,46 @@ export class AuthSignInComponent implements OnInit {
 
         this._authService.signIn(this.signInForm.value).subscribe(
             (res: ApiResponse<any>) => {
+                const accessToken = (res as any)?.accessToken ?? (res as any)?.Data?.AccessToken;
+                if ((res as any)?.success === false || (res as any)?.Success === false || !accessToken) {
+                    this.signInFailed((res as any)?.message || (res as any)?.Message);
+                    return;
+                }
                 if (this._authService.checkPasswordChange() == true) {
                     this._router.navigateByUrl('/change-password');
                 } else if (this._authService.checkMultipleEntity() == true) {
                     this._router.navigateByUrl('/switch-entity');
                 } else {
-                    this._userService.getUser().subscribe((res: ApiResponse<any>) => {
-                        this._userService.setUserProfile(res.Data);
-                        if (res.Data?.value[0].IsPasswordChange) {
-                            this._router.navigateByUrl('/change-password');
-                        } else {
-                            const manualRedirect = this._activatedRoute.snapshot.queryParamMap.get('redirectURL');
-                            if (manualRedirect) {
-                                this._router.navigateByUrl(manualRedirect);
+                    this._userService.getUser().subscribe({
+                        next: (res: ApiResponse<any>) => {
+                            this._userService.setUserProfile(res.Data);
+                            if (res.Data?.value[0].IsPasswordChange) {
+                                this._router.navigateByUrl('/change-password');
                             } else {
-                                const dest = this._ls.isDistributor === 'true' ? '/orders/my-orders' : '/dashboard';
-                                this._router.navigateByUrl(dest);
+                                const manualRedirect = this._activatedRoute.snapshot.queryParamMap.get('redirectURL');
+                                if (manualRedirect) {
+                                    this._router.navigateByUrl(manualRedirect);
+                                } else {
+                                    const dest = this._ls.isDistributor === 'true' ? '/orders/my-orders' : '/dashboard';
+                                    this._router.navigateByUrl(dest);
+                                }
                             }
-                        }
+                        },
+                        error: () => this.signInFailed('Unable to load user profile.'),
                     });
                 }
             },
-            (response) => {
-                this.signInForm.enable();
-                this.signInNgForm.resetForm();
-                this.alert = {
-                    type: 'error',
-                    message: response.error?.Message || 'Invalid username or password.',
-                };
-                this.showAlert = true;
-            }
+            (response) => this.signInFailed(response.error?.Message || response.error?.message)
         );
+    }
+
+    private signInFailed(message?: string): void {
+        this.signInForm.enable();
+        this.signInNgForm.resetForm();
+        this.alert = {
+            type: 'error',
+            message: message || 'Invalid username or password.',
+        };
+        this.showAlert = true;
     }
 }

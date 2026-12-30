@@ -121,7 +121,12 @@
                 @for (item of group.items; track item.ID; let i = $index) {
                 <tr class="hover:bg-gray-50">
                     <td class="px-4 py-2 text-gray-400 text-xs">{{ i + 1 }}</td>
-                    <td class="px-4 py-2 font-medium">{{ item.ProductName || '—' }}</td>
+                    <td class="px-4 py-2 font-medium">
+                        {{ item.ProductName || '—' }}
+                        @if (item.IsGift) {
+                            <span class="ml-1 text-[10px] font-semibold text-green-700 bg-green-100 border border-green-200 rounded-full px-1.5 py-0.5 align-middle">GIFT</span>
+                        }
+                    </td>
                     <td class="px-4 py-2 text-right">{{ item.Carton | number:'1.0-0' }}</td>
                     @if (isAdmin) {
                         <td class="px-4 py-2 text-right text-green-700">{{ (item.DispatchedQty || 0) | number:'1.0-0' }}</td>

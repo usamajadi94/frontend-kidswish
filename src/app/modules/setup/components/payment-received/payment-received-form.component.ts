@@ -136,7 +136,7 @@ export class PaymentReceivedFormComponent extends BaseComponent<PaymentTransacti
     override async InsertRecord(): Promise<void> {
         if (this.primaryKey > 0) return super.InsertRecord();
 
-        const validLines = this.bulkLines.filter(l => (parseFloat(l.Amount as any) || 0) > 0);
+        const validLines = this.bulkLines.filter(l => (parseFloat(l.Amount as any) || 0) !== 0);
         this.validation = [];
         if (validLines.length === 0) this.validation.push('At least one line with an amount is required.');
         validLines.forEach((l, i) => {
@@ -231,7 +231,7 @@ export class PaymentReceivedFormComponent extends BaseComponent<PaymentTransacti
     override ValidateBeforeSave(formData: PaymentTransaction): boolean {
         this.validation = [];
         if (!formData.Date) this.validation.push('Date is required.');
-        if (!formData.Amount || formData.Amount <= 0) this.validation.push('Amount must be greater than 0.');
+        if (!formData.Amount || formData.Amount === 0) this.validation.push('Amount cannot be zero.');
         if (!formData.PaymentType) this.validation.push('Payment Type is required.');
         if (!formData.FromPartyType) this.validation.push('From Type is required.');
         if (!formData.FromPartyID) this.validation.push('From is required.');
