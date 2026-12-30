@@ -200,9 +200,11 @@ export class DispatchListComponent implements OnInit {
         });
 
         const html = `<!DOCTYPE html><html><head><title>${docLabel} — ${d.OrderInvoiceNo}</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
         <style>
           *{margin:0;padding:0;box-sizing:border-box}
-          body{font-family:'Segoe UI',Arial,sans-serif;padding:32px;font-size:13px;color:#1a1a1a}
+          body{font-family:'Poppins',Arial,sans-serif;padding:32px;font-size:13px;color:#1a1a1a}
           @media print{body{padding:16px}}
         </style></head><body>
         <!-- Header -->
@@ -280,9 +282,11 @@ export class DispatchListComponent implements OnInit {
         });
 
         const html = `<!DOCTYPE html><html><head><title>Invoice — ${d.OrderInvoiceNo}</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
         <style>
           *{margin:0;padding:0;box-sizing:border-box}
-          body{font-family:'Segoe UI',Arial,sans-serif;padding:32px;font-size:13px;color:#1a1a1a}
+          body{font-family:'Poppins',Arial,sans-serif;padding:32px;font-size:13px;color:#1a1a1a}
           @media print{body{padding:16px}}
         </style></head><body>
         <!-- Header -->

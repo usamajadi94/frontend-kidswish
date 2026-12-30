@@ -313,8 +313,13 @@ export class VehicleDispatchComponent implements OnInit {
         </div>`;
     }
 
+    private get _fontLink(): string {
+        return `<link rel="preconnect" href="https://fonts.googleapis.com">
+            <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">`;
+    }
+
     private get _css(): string {
-        return `body{font-family:Arial,sans-serif;margin:25px;font-size:12px;color:#111}
+        return `body{font-family:'Poppins',Arial,sans-serif;margin:25px;font-size:12px;color:#111}
             .header{display:flex;align-items:center;gap:12px;margin-bottom:16px;border-bottom:2px solid #222;padding-bottom:10px}
             .title{font-size:18px;font-weight:bold;letter-spacing:3px}
             .meta{display:flex;justify-content:space-between;margin-bottom:12px;font-size:11px;line-height:1.9}
@@ -365,7 +370,7 @@ export class VehicleDispatchComponent implements OnInit {
             </div>`;
         }).join('');
 
-        this._printHtml(`<!DOCTYPE html><html><head><title>DO-${d.DONo}</title><style>${this._css}</style></head><body>${pages}</body></html>`);
+        this._printHtml(`<!DOCTYPE html><html><head><title>DO-${d.DONo}</title>${this._fontLink}<style>${this._css}</style></head><body>${pages}</body></html>`);
     }
 
     printGatepass() {
@@ -395,7 +400,7 @@ export class VehicleDispatchComponent implements OnInit {
                 <div class="sig"><div class="sig-line">Authorized By</div></div>
             </div>`;
         const cutLine = `<div style="border-top:1px dashed #aaa;margin:18px 0"></div>`;
-        const html = `<!DOCTYPE html><html><head><title>GP-${d.GatpassNo}</title><style>${this._css}</style></head><body>
+        const html = `<!DOCTYPE html><html><head><title>GP-${d.GatpassNo}</title>${this._fontLink}<style>${this._css}</style></head><body>
             ${copy}
             ${cutLine}
             ${copy}
@@ -421,7 +426,7 @@ export class VehicleDispatchComponent implements OnInit {
                 ).join('');
 
                 const el = document.createElement('div');
-                el.style.cssText = 'position:fixed;left:-9999px;top:0;width:680px;background:#fff;padding:30px;font-family:Arial,sans-serif;color:#111;box-sizing:border-box';
+                el.style.cssText = 'position:fixed;left:-9999px;top:0;width:680px;background:#fff;padding:30px;font-family:\'Poppins\',Arial,sans-serif;color:#111;box-sizing:border-box';
                 el.innerHTML = `
                     <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #222;padding-bottom:10px;margin-bottom:16px">
                         <img src="${this._logoUrl}" style="height:32px;object-fit:contain" crossorigin="anonymous">

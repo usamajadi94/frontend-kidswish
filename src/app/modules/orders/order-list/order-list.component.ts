@@ -144,8 +144,10 @@ export class OrderListComponent implements OnInit {
         });
 
         const html = `<!DOCTYPE html><html><head><title>Invoice — ${d.OrderInvoiceNo}</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
         <style>
-          body{font-family:Arial,sans-serif;padding:30px;font-size:13px}
+          body{font-family:'Poppins',Arial,sans-serif;padding:30px;font-size:13px}
           h2{text-align:center;margin-bottom:4px}
           .sub{text-align:center;color:#666;margin-bottom:20px;font-size:12px}
           table{width:100%;border-collapse:collapse;margin-top:16px}

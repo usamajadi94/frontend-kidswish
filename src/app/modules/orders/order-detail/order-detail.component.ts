@@ -158,9 +158,11 @@ export class OrderDetailComponent implements OnInit {
 <html><head>
 <meta charset="utf-8">
 <title>Invoice — ${d.OrderInvoiceNo}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f6fa;color:#1a1a2e;font-size:13px}
+  body{font-family:'Poppins',Arial,sans-serif;background:#f5f6fa;color:#1a1a2e;font-size:13px}
   .page{background:#fff;max-width:900px;margin:0 auto;padding:40px 44px;min-height:100vh}
 
   /* Header */
