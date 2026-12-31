@@ -26,6 +26,7 @@ import { RawMaterialListComponent } from './components/raw-material/raw-material
 import { PurchaseOrderComponent } from './components/purchase-order/purchase-order.component';
 import { RawMaterialStockComponent } from './components/raw-material-stock/raw-material-stock.component';
 import { DepartmentStockComponent } from './components/department-stock/department-stock.component';
+import { ManufacturingBatchComponent } from './components/manufacturing-batch/manufacturing-batch.component';
 import { permissionGuard } from 'app/core/auth/guards/permission.guard';
 import { componentRegister } from '../shared/services/component-register';
 
@@ -130,6 +131,12 @@ export default [
         path: 'department-stock',
         component: DepartmentStockComponent,
         data: { SCode: componentRegister.departmentStock.SCode },
+        canActivate: [permissionGuard],
+    },
+    {
+        path: 'manufacturing-batch',
+        component: ManufacturingBatchComponent,
+        data: { SCode: componentRegister.manufacturingBatch.SCode },
         canActivate: [permissionGuard],
     },
     {
