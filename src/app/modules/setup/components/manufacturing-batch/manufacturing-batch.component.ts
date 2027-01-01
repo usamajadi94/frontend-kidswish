@@ -53,6 +53,11 @@ export class ManufacturingBatchComponent extends BaseRoutedComponent implements 
     handoverForm: { Date: Date; DepartmentID: number | null; Qty: number | null; Notes: string } =
         this.blankHandoverForm();
 
+    // Enter output (confirms the qty for whichever step is currently Pending)
+    showOutputForm: any = null; // the batch row, or null
+    outputForm: { Date: Date; OutputQty: number | null; UnitID: number | null } =
+        this.blankOutputForm();
+
     get headers() {
         return new HttpHeaders({ uid: this._localStorage.uid, cid: this._localStorage.cid, eid: this._localStorage.eid });
     }
@@ -77,6 +82,9 @@ export class ManufacturingBatchComponent extends BaseRoutedComponent implements 
     }
     blankHandoverForm() {
         return { Date: new Date(), DepartmentID: null, Qty: null, Notes: '' };
+    }
+    blankOutputForm() {
+        return { Date: new Date(), OutputQty: null, UnitID: null };
     }
     blankItem(): BatchItemRow {
         return { RawMaterialID: null, Qty: null };
@@ -126,8 +134,9 @@ export class ManufacturingBatchComponent extends BaseRoutedComponent implements 
     saveStart() {
         const items = this.startForm.Items.filter(i => i.RawMaterialID && (i.Qty || 0) > 0);
         if (!this.startForm.OutputName.trim()) { this.errorMsg = 'Please enter what this batch produces (e.g. Glue)'; return; }
-        if (!((this.startForm.OutputQty || 0) > 0)) { this.errorMsg = 'Output quantity must be greater than 0'; return; }
         if (items.length === 0) { this.errorMsg = 'Add at least one raw material used in this batch'; return; }
+        // OutputQty is optional here — leave it blank if the output isn't known yet
+        // (e.g. machines still running); it can be entered later via "Enter Output".
         this.errorMsg = '';
         this.isSaving = true;
         const payload = {
@@ -146,18 +155,25 @@ export class ManufacturingBatchComponent extends BaseRoutedComponent implements 
     }
 
     // ---- Move to Step 2 ----
+    step2Step1Items: any[] = [];
+
     openStep2(batch: any) {
         this.step2Form = this.blankStep2Form();
         this.step2Form.UnitID = this.units.find(u => u.Symbol === batch.Step1UnitSymbol)?.ID || null;
         this.errorMsg = '';
         this.showStep2Form = batch;
+        this.step2Step1Items = [];
+        this._http.get<any>(`${this.base}/${batch.ID}`, { headers: this.headers }).subscribe({
+            next: (res) => { this.step2Step1Items = res?.Step1Items || []; },
+        });
     }
     addStep2Item() { this.step2Form.Items.push(this.blankItem()); }
     removeStep2Item(i: number) { if (this.step2Form.Items.length > 1) this.step2Form.Items.splice(i, 1); }
 
     saveStep2() {
         const items = this.step2Form.Items.filter(i => i.RawMaterialID && (i.Qty || 0) > 0);
-        if (!((this.step2Form.OutputQty || 0) > 0)) { this.errorMsg = 'Output quantity must be greater than 0'; return; }
+        if (items.length === 0) { this.errorMsg = 'Add at least one raw material used in this step'; return; }
+        // OutputQty is optional here too — leave it blank if not known yet.
         this.errorMsg = '';
         this.isSaving = true;
         const payload = {
@@ -169,6 +185,34 @@ export class ManufacturingBatchComponent extends BaseRoutedComponent implements 
         };
         this._http.post<any>(`${this.base}/${this.showStep2Form.ID}/step2`, payload, { headers: this.headers }).subscribe({
             next: () => { this.isSaving = false; this.showStep2Form = null; this.loadAll(); },
+            error: (err) => { this.isSaving = false; this.errorMsg = err?.error?.message || 'Save failed'; },
+        });
+    }
+
+    // ---- Enter output (for a batch whose current step is Pending) ----
+    openOutput(batch: any) {
+        this.outputForm = this.blankOutputForm();
+        const unitSymbol = batch.Status === 'Step2Pending' ? batch.Step2UnitSymbol : batch.Step1UnitSymbol;
+        this.outputForm.UnitID = this.units.find(u => u.Symbol === unitSymbol)?.ID
+            || this.units.find(u => u.Symbol === batch.Step1UnitSymbol)?.ID
+            || null;
+        this.errorMsg = '';
+        this.showOutputForm = batch;
+    }
+
+    saveOutput() {
+        if (!((this.outputForm.OutputQty || 0) > 0)) { this.errorMsg = 'Output quantity must be greater than 0'; return; }
+        if (!this.outputForm.UnitID) { this.errorMsg = 'Please select a unit'; return; }
+        this.errorMsg = '';
+        this.isSaving = true;
+        const payload = {
+            Date: this.localDateString(this.outputForm.Date),
+            OutputQty: this.outputForm.OutputQty,
+            UnitID: this.outputForm.UnitID,
+        };
+        const step = this.showOutputForm.Status === 'Step2Pending' ? 'step2-output' : 'step1-output';
+        this._http.post<any>(`${this.base}/${this.showOutputForm.ID}/${step}`, payload, { headers: this.headers }).subscribe({
+            next: () => { this.isSaving = false; this.showOutputForm = null; this.loadAll(); },
             error: (err) => { this.isSaving = false; this.errorMsg = err?.error?.message || 'Save failed'; },
         });
     }
